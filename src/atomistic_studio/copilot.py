@@ -1,86 +1,46 @@
-"""Deterministic AI Copilot recommender returning low-token scientific workflows."""
+"""Low-token AI Copilot workflow, model, and simulation recommender."""
 
 from __future__ import annotations
 
 from .catalog import agent_compact, select_records
 
-SYSTEM_RULES = {
-    "molecule": {
-        "tags": ["energy", "forces"],
-        "keywords": ["equivariant", "orb", "mace", "molecular"],
-        "pillar": "umlip",
-        "verifier": "python evidence/verify_molecules_rdkit.py && python evidence/verify_electronic_pyscf.py",
-    },
-    "crystal": {
-        "tags": ["periodic", "forces"],
-        "keywords": ["mace", "sevennet", "mattersim", "crystal"],
-        "pillar": "umlip",
-        "verifier": "python evidence/verify_crystal_pymatgen.py && python evidence/verify_forces_ase.py",
-    },
-    "excited_state": {
-        "tags": ["quantum-hardware", "dynamics"],
-        "keywords": ["vibronic", "wavefunction", "fock", "schrodinger"],
-        "pillar": "vibronic",
-        "verifier": "python evidence/verify_dynamics_invariants.py",
-    },
-    "spin_magnet": {
-        "tags": ["quantum-hardware"],
-        "keywords": ["ferminet", "paulinet", "hamiltonian", "quantum"],
-        "pillar": "parity",
-        "verifier": "python evidence/verify_electronic_pyscf.py && python evidence/verify_crystal_pymatgen.py",
-    },
+RULES = {
+    "molecule": ("forces", ["equivariant", "orb", "mace"], "umlip_distill", "python evidence/verify_science.py"),
+    "crystal": ("periodic", ["mace", "sevennet", "mattersim"], "umlip_distill", "python evidence/verify_science.py"),
+    "excited_state": ("quantum-hardware", ["vibronic", "wavefunction"], "vibronic_mqb", "python evidence/verify_science.py"),
+    "spin_magnet": ("quantum-hardware", ["ferminet", "paulinet", "hamiltonian"], "smm_spin", "python evidence/verify_science.py"),
+    "battery": ("dynamics", ["mace", "sevennet"], "battery_dfn", "python evidence/verify_science.py"),
+    "catalysis": ("forces", ["equivariant", "mace"], "adsorption_kinetics", "python evidence/verify_science.py"),
 }
 
 
-def recommend_workflow(
-    records: list[dict],
-    inverted_index: dict[str, list[int]] | None,
-    system_type: str = "crystal",
-    query: str = "",
-    dft_budget: str = "minimal",
-    limit: int = 5,
-) -> dict:
-    """Recommend models, distillation/dynamics pillar, and verification commands in <200 tokens."""
-    rule = SYSTEM_RULES.get(system_type, SYSTEM_RULES["crystal"])
-    search_query = query.strip()
-    matched = select_records(records, query=search_query, inverted_index=inverted_index) if search_query else []
-
-    if len(matched) < limit:
-        # Rank candidates by capability tag overlap + keyword matches
-        scored: list[tuple[int, dict]] = []
-        for rec in records:
-            score = sum(3 for t in rule["tags"] if t in rec["tags"])
-            text = (rec["name"] + " " + rec["description"]).casefold()
-            score += sum(2 for kw in rule["keywords"] if kw in text)
-            if "uMLIP" in rec["tags"] and dft_budget == "minimal":
-                score += 4
-            if rec["kind"] == "Code repository":
-                score += 1
-            if score > 0:
-                scored.append((score, rec))
-        scored.sort(key=lambda item: (-item[0], item[1]["name"].casefold()))
-        seen = {r["id"] for r in matched}
-        for _, rec in scored:
-            if rec["id"] not in seen:
-                matched.append(rec)
-                seen.add(rec["id"])
-            if len(matched) >= limit:
+def recommend_workflow(records: list[dict], index: dict[str, list[int]] | None, system_type: str = "crystal", query: str = "", dft_budget: str = "minimal", limit: int = 5) -> dict:
+    tag, keywords, sim_id, verifier = RULES.get(system_type, RULES["crystal"])
+    hits = select_records(records, query=query.strip(), inverted_index=index) if query.strip() else []
+    if len(hits) < limit:
+        ranked = sorted(
+            records,
+            key=lambda r: (
+                -(
+                    (3 if tag in r["tags"] else 0)
+                    + (4 if dft_budget == "minimal" and "uMLIP" in r["tags"] else 0)
+                    + sum(2 for kw in keywords if kw in (r["name"] + " " + r["description"]).casefold())
+                ),
+                r["name"].casefold(),
+            ),
+        )
+        seen = {r["id"] for r in hits}
+        for r in ranked:
+            if r["id"] not in seen:
+                hits.append(r)
+                seen.add(r["id"])
+            if len(hits) >= limit:
                 break
-
-    strategy = (
-        "Pretrained uMLIP HT-MD + MSD stability filter + D-optimal active selection (npj Comput. Mater. 2026)"
-        if dft_budget == "minimal" and system_type in {"molecule", "crystal"}
-        else "Exact MQB vibronic propagation & Fock convergence audit (JACS 2025)"
-        if system_type == "excited_state"
-        else "Exact spin/FCI diagonalization vs classical mean-field baseline (UTokyo Q25)"
-    )
-
     return {
-        "schema": "qas-copilot/1",
+        "schema": "qas-copilot/2",
         "system_type": system_type,
-        "dft_budget": dft_budget,
-        "recommended_pillar": rule["pillar"],
-        "strategy": strategy,
-        "verification_command": rule["verifier"],
-        "models": agent_compact(matched, limit=limit)["items"],
+        "recommended_sim": sim_id,
+        "cmd": f"qas sim {sim_id} --agent",
+        "verifier": verifier,
+        "models": agent_compact(hits, limit=limit)["items"],
     }

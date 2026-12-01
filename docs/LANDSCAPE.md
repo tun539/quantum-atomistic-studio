@@ -1,11 +1,11 @@
-# Scientific Ecosystem Landscape & Positioning
+# Scientific Ecosystem Positioning
 
-| Project / Standard | Primary Focus | How Quantum Atomistic Studio Complements It |
-|---|---|---|
-| **Atomistic ML Catalogue (`Eipgen/tun539`)** | Curated Markdown index of 190+ MLIP & QC methods | Preserves full provenance & automated upstream sync while adding inverted-index search, BibTeX export & live active-learning/quantum labs |
-| **ASE (`ase`)** | Python atomistic simulation interface & calculators | Acts as independent reference oracle (`EMT`, `LennardJones`, geometries) in CI (`evidence/verify_forces_ase.py`) |
-| **PySCF (`pyscf`)** | Ab initio Hartree-Fock, DFT, MP2, CCSD, FCI | Validates built-in STO-3G RHF & Full-CI curves to `< 2e-7 Eh` in CI (`evidence/verify_electronic_pyscf.py`) |
-| **pymatgen** | Crystal structures, spacegroups, materials screening | Validates `Fm-3m` & `Pm-3m` lattice symmetry & coordination parity (`evidence/verify_crystal_pymatgen.py`) |
-| **RDKit** | Cheminformatics, SMILES sanitization & ETKDGv3 | Validates photoactive molecule geometries & valence guards (`evidence/verify_molecules_rdkit.py`) |
-| **MACE / Orb / SevenNet / MatterSim / UMA** | Universal pretrained atomistic foundation models | Studio Pillar 2 models the uMLIP HT-sampling + MSD stability filter + minimal-DFT distillation workflow (*npj Comput. Mater.* 2026) |
-| **Trapped-Ion MQB / QuTiP / PennyLane** | Quantum simulation & open quantum dynamics | Studio Pillar 3 benchmarks Mixed-Qudit-Boson non-adiabatic vibronic dynamics & Fock convergence (*JACS* 2025) |
+| Oracle / Ecosystem | Role in Quantum Atomistic Studio |
+|---|---|
+| `Atomistic ML Catalogue` | Preserves 180+ entries, source line provenance & auto-sync with sub-ms inverted index |
+| `ASE` | Reference EMT & LJ force finite-difference audit (`< 1e-5 eV/A`) |
+| `PySCF` | Ab initio RHF & Full-CI ground truth for `h2_fci` and `vqe_ansatz` (`< 2e-7 Eh`) |
+| `QuTiP` | Independent open-system `mesolve` parity for `vibronic_mqb` (`< 2e-3` Linf) |
+| `pymatgen` | Crystal `Fm-3m` & `Pm-3m` symmetry and coordination verification |
+| `RDKit` & `Biopython` | 3D ETKDGv3 conformers, SMILES valence guards & PDB peptide bond checks |
+| `PyBaMM` | `Chen2020` `SPM` vs `DFN` polarization parity for `battery_dfn` |

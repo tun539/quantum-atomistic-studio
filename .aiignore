@@ -1,6 +1,5 @@
-# Exclude bulk catalogue data and build artifacts from LLM context scans (100x token cut)
-data/catalog_sources.md
-data/compare.md
+# Exclude bulk catalogue data & build artifacts from LLM discovery (100x token cut)
+data/
 build/
 _site/
 dist/
