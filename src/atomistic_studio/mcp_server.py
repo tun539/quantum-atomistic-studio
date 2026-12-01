@@ -5,7 +5,14 @@ from __future__ import annotations
 import json
 import sys
 
-from .catalog import ROOT, agent_compact, build_inverted_index, compact_json, parse_catalog, select_records
+from .catalog import (
+    ROOT,
+    agent_compact,
+    build_inverted_index,
+    compact_json,
+    parse_catalog,
+    select_records,
+)
 from .copilot import recommend_workflow
 from .registry import SIM_META, repo_map
 

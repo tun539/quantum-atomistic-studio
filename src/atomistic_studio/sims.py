@@ -23,7 +23,7 @@ def _r(a, d: int = 4) -> list[float]:
 def _spec(sid: str, title: str, doi: str, mol: str, params: list, kpis: list, chart: tuple, bars: tuple, met: dict, t0: float) -> dict:
     ct, xl, yl, xs, ls = chart
     bt, bs = bars
-    return {"schema": "qas-sim/2", "id": sid, "title": title, "doi": doi, "molMode": mol, "params": [{"key": k, "label": l, "min": a, "max": b, "step": s, "value": v} for k, l, a, b, s, v in params], "kpis": [{"label": l, "value": v} for l, v in kpis], "chart": {"title": ct, "xLabel": xl, "yLabel": yl, "x": xs, "lines": [{"label": l, "y": y, "dashed": d} for l, y, d in ls]}, "bars": {"title": bt, "items": [{"label": l, "value": v, "text": t, "warn": w} for l, v, t, w in bs]}, "metrics": met, "elapsed_ms": round((perf_counter() - t0) * 1000.0, 2)}
+    return {"schema": "qas-sim/2", "id": sid, "title": title, "doi": doi, "molMode": mol, "params": [{"key": k, "label": lb, "min": a, "max": b, "step": s, "value": v} for k, lb, a, b, s, v in params], "kpis": [{"label": lb, "value": v} for lb, v in kpis], "chart": {"title": ct, "xLabel": xl, "yLabel": yl, "x": xs, "lines": [{"label": lb, "y": y, "dashed": d} for lb, y, d in ls]}, "bars": {"title": bt, "items": [{"label": lb, "value": v, "text": t, "warn": w} for lb, v, t, w in bs]}, "metrics": met, "elapsed_ms": round((perf_counter() - t0) * 1000.0, 2)}
 
 
 def _dft(r: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

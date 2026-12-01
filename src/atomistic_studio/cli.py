@@ -6,7 +6,16 @@ import argparse
 import json
 from pathlib import Path
 
-from .catalog import ROOT, agent_compact, bibtex_text, build_inverted_index, compact_json, csv_text, parse_catalog, select_records
+from .catalog import (
+    ROOT,
+    agent_compact,
+    bibtex_text,
+    build_inverted_index,
+    compact_json,
+    csv_text,
+    parse_catalog,
+    select_records,
+)
 from .mcp_server import call_tool
 from .registry import SIM_META
 
