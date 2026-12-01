@@ -1,4 +1,4 @@
-"""Unified CLI (`qas`) supporting human output and 100x-compact `--agent` JSON."""
+"""Unified CLI (`qas`) with human output and 100x-compact `--agent` JSON."""
 
 from __future__ import annotations
 
@@ -6,44 +6,31 @@ import argparse
 import json
 from pathlib import Path
 
-from .catalog import (
-    ROOT,
-    agent_compact,
-    bibtex_text,
-    build_inverted_index,
-    compact_json,
-    csv_text,
-    parse_catalog,
-    select_records,
-)
-from .copilot import recommend_workflow
-from .registry import SIM_META, repo_map
+from .catalog import ROOT, agent_compact, bibtex_text, build_inverted_index, compact_json, csv_text, parse_catalog, select_records
+from .mcp_server import call_tool
+from .registry import SIM_META
 
 DEFAULT_SRC = ROOT / "data" / "catalog_sources.md"
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="qas", description="Quantum Atomistic Studio CLI")
+    p = argparse.ArgumentParser(prog="qas")
     sub = p.add_subparsers(dest="cmd", required=True)
-    for name in ("map", "check"):
-        c = sub.add_parser(name)
+    for nm in ("map", "check", "search", "recommend"):
+        c = sub.add_parser(nm)
         c.add_argument("--source", type=Path, default=DEFAULT_SRC)
         c.add_argument("--agent", action="store_true")
-    s = sub.add_parser("search")
-    s.add_argument("query", nargs="?", default="")
-    for opt in ("--category", "--tag", "--kind"):
-        s.add_argument(opt)
-    s.add_argument("--limit", type=int, default=12)
-    s.add_argument("--format", choices=["text", "json", "csv", "bibtex"], default="text")
-    s.add_argument("--source", type=Path, default=DEFAULT_SRC)
-    s.add_argument("--agent", action="store_true")
-    r = sub.add_parser("recommend")
-    r.add_argument("--system", default="crystal")
-    r.add_argument("--query", default="")
-    r.add_argument("--budget", choices=["minimal", "standard"], default="minimal")
-    r.add_argument("--limit", type=int, default=5)
-    r.add_argument("--source", type=Path, default=DEFAULT_SRC)
-    r.add_argument("--agent", action="store_true")
+        if nm == "search":
+            c.add_argument("query", nargs="?", default="")
+            for opt in ("--category", "--tag", "--kind"):
+                c.add_argument(opt)
+            c.add_argument("--limit", type=int, default=12)
+            c.add_argument("--format", choices=["text", "json", "csv", "bibtex"], default="text")
+        elif nm == "recommend":
+            c.add_argument("--system", default="crystal")
+            c.add_argument("--query", default="")
+            c.add_argument("--budget", choices=["minimal", "standard"], default="minimal")
+            c.add_argument("--limit", type=int, default=5)
     sim = sub.add_parser("sim")
     sim.add_argument("sim_id", choices=[x[0] for x in SIM_META])
     sim.add_argument("--params", default="{}")
@@ -53,45 +40,41 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    a = build_parser().parse_args(argv)
     try:
-        if args.cmd == "map":
-            print(compact_json(repo_map()) if args.agent else json.dumps(repo_map(), indent=2))
-            return 0
-        if args.cmd == "sim":
+        if a.cmd == "map":
+            out = call_tool("qas_repo_map")
+            print(compact_json(out) if a.agent else json.dumps(out, indent=2))
+        elif a.cmd == "sim":
             from .sims import run_sim
 
-            res = run_sim(args.sim_id, **json.loads(args.params))
-            pl = {"id": res["id"], "kpis": res["kpis"], "metrics": res["metrics"], "elapsed_ms": res["elapsed_ms"]} if args.agent else res
-            txt = compact_json(pl) if args.agent else json.dumps(pl, indent=2)
-            if args.out:
-                args.out.parent.mkdir(parents=True, exist_ok=True)
-                args.out.write_text(txt + "\n", encoding="utf-8")
+            pr = json.loads(a.params)
+            res = call_tool("qas_run_sim", {"sim_id": a.sim_id, "params": pr}) if a.agent else run_sim(a.sim_id, **pr)
+            txt = compact_json(res) if a.agent else json.dumps(res, indent=2)
+            if a.out:
+                a.out.parent.mkdir(parents=True, exist_ok=True)
+                a.out.write_text(txt + "\n", encoding="utf-8")
             print(txt)
-            return 0
-        recs = parse_catalog(args.source.read_text(encoding="utf-8"))
-        if args.cmd == "check":
-            out = {"records": len(recs), "mentions": sum(len(x["mentions"]) for x in recs), "ok": True}
-            print(compact_json(out) if args.agent else f"OK: {out['records']} records ({out['mentions']} listings)")
-            return 0
-        idx = build_inverted_index(recs)
-        if args.cmd == "search":
-            hits = select_records(recs, args.query, args.category, args.tag, args.kind, idx)
-            if args.agent:
-                print(compact_json(agent_compact(hits, args.limit)))
-            elif args.format == "json":
-                print(json.dumps(hits[: args.limit], indent=2, ensure_ascii=False))
-            elif args.format == "csv":
-                print(csv_text(hits[: args.limit]), end="")
-            elif args.format == "bibtex":
-                print(bibtex_text(hits[: args.limit]), end="")
+        else:
+            recs = parse_catalog(a.source.read_text(encoding="utf-8"))
+            if a.cmd == "check":
+                out = {"records": len(recs), "mentions": sum(len(x["mentions"]) for x in recs), "ok": True}
+                print(compact_json(out) if a.agent else f"OK: {out['records']} ({out['mentions']} listings)")
+            elif a.cmd == "search":
+                hits = select_records(recs, a.query, a.category, a.tag, a.kind, build_inverted_index(recs))
+                if a.agent:
+                    print(compact_json(agent_compact(hits, a.limit)))
+                elif a.format in ("csv", "bibtex"):
+                    print((csv_text if a.format == "csv" else bibtex_text)(hits[: a.limit]), end="")
+                elif a.format == "json":
+                    print(json.dumps(hits[: a.limit], indent=2, ensure_ascii=False))
+                else:
+                    print("\n".join(f"{x['name']} · {', '.join(x['categories'])}\n  {x['url']}" for x in hits[: a.limit]) + f"\n{len(hits)} matches")
             else:
-                for it in hits[: args.limit]:
-                    print(f"{it['name']} · {', '.join(it['categories'])}\n  {it['url']}")
-                print(f"{len(hits)} matches")
-            return 0
-        rec = recommend_workflow(recs, idx, args.system, args.query, args.budget, args.limit)
-        print(compact_json(rec) if args.agent else json.dumps(rec, indent=2))
+                from .copilot import recommend_workflow
+
+                res = recommend_workflow(recs, build_inverted_index(recs), a.system, a.query, a.budget, a.limit)
+                print(compact_json(res) if a.agent else json.dumps(res, indent=2))
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"qas: {exc}", flush=True)

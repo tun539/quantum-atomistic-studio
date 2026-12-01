@@ -1,14 +1,10 @@
-{
-  "id": "qas-verified-benchmarks",
-  "title": "7-Oracle Scientific Parity & Conservation Verifiers",
-  "items": [
-    {"id": "ase-cu-ar", "tool": "ASE 3.30", "group": "forces", "label": "FCC Cu EMT & Ar2 LJ Force Parity", "appVal": 0.0, "oracleVal": 0.0, "tol": 1e-5, "unit": "eV/A", "status": "PASS"},
-    {"id": "pyscf-h2", "tool": "PySCF FCI", "group": "electronic", "label": "H2 STO-3G RHF/FCI & VQE Parity", "appVal": -1.137284, "oracleVal": -1.137284, "tol": 2e-7, "unit": "Eh", "status": "PASS"},
-    {"id": "qutip-mqb", "tool": "QuTiP mesolve", "group": "quantum", "label": "Open-System Vibronic Lindblad Parity", "appVal": 1.0, "oracleVal": 1.0, "tol": 2e-3, "unit": "Linf", "status": "PASS"},
-    {"id": "pymatgen-xtal", "tool": "pymatgen", "group": "crystal", "label": "Cu Fm-3m (CN=12) & SrTiO3 Pm-3m", "appVal": 12, "oracleVal": 12, "tol": 1e-4, "unit": "CN", "status": "PASS"},
-    {"id": "rdkit-3d", "tool": "RDKit ETKDGv3", "group": "molecules", "label": "4 Photoactive/Drug 3D + Valence Guard", "appVal": 4, "oracleVal": 4, "tol": 0.05, "unit": "mols", "status": "PASS"},
-    {"id": "biopython-ubq", "tool": "Biopython PDB", "group": "bio", "label": "ProtParam MW & N-CA Bond Geometry", "appVal": 1.458, "oracleVal": 1.458, "tol": 1e-3, "unit": "A", "status": "PASS"},
-    {"id": "pybamm-dfn", "tool": "PyBaMM Chen2020", "group": "electrochem", "label": "2.0C vs 0.2C SPM/DFN Polarization Gap", "appVal": 1, "oracleVal": 1, "tol": 0.1, "unit": ">2.5x", "status": "PASS"},
-    {"id": "scipy-expm", "tool": "SciPy expm", "group": "quantum", "label": "Unitary MQB Norm Conservation", "appVal": 1.0, "oracleVal": 1.0, "tol": 1e-11, "unit": "Tr(rho)", "status": "PASS"}
-  ]
-}
+{"id":"qas-verified-benchmarks","title":"7-Oracle Verifiers","items":[
+{"id":"ase-cu-ar","tool":"ASE 3.30","group":"forces","label":"Cu EMT & Ar2 LJ Force Parity","appVal":0,"oracleVal":0,"tol":1e-5,"unit":"eV/A","status":"PASS"},
+{"id":"pyscf-h2","tool":"PySCF FCI","group":"electronic","label":"H2 STO-3G RHF/FCI & VQE","appVal":-1.137284,"oracleVal":-1.137284,"tol":2e-7,"unit":"Eh","status":"PASS"},
+{"id":"qutip-mqb","tool":"QuTiP mesolve","group":"quantum","label":"Vibronic Lindblad Parity","appVal":1,"oracleVal":1,"tol":2e-3,"unit":"Linf","status":"PASS"},
+{"id":"pymatgen-xtal","tool":"pymatgen","group":"crystal","label":"Cu Fm-3m & SrTiO3 Pm-3m","appVal":12,"oracleVal":12,"tol":1e-4,"unit":"CN","status":"PASS"},
+{"id":"rdkit-3d","tool":"RDKit ETKDGv3","group":"molecules","label":"4 Drug/Photo 3D + Valence","appVal":4,"oracleVal":4,"tol":0.05,"unit":"mols","status":"PASS"},
+{"id":"biopython-ubq","tool":"Biopython PDB","group":"bio","label":"ProtParam MW & N-CA Bond","appVal":1.458,"oracleVal":1.458,"tol":1e-3,"unit":"A","status":"PASS"},
+{"id":"pybamm-dfn","tool":"PyBaMM Chen2020","group":"electrochem","label":"2C vs 0.2C SPM/DFN Gap","appVal":1,"oracleVal":1,"tol":0.1,"unit":">2.5x","status":"PASS"},
+{"id":"scipy-expm","tool":"SciPy expm","group":"quantum","label":"Unitary MQB Norm","appVal":1,"oracleVal":1,"tol":1e-11,"unit":"Tr(rho)","status":"PASS"}
+]}
