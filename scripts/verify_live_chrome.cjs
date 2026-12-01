@@ -79,29 +79,40 @@ async function run() {
   });
 
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qas-chrome-'));
+  let stderrBuf = '';
   const proc = spawn(browser, [
     '--headless=new',
-    '--no-sandbox',
-    '--disable-gpu',
     `--remote-debugging-port=${cdpPort}`,
     `--user-data-dir=${profileDir}`,
+    '--window-size=1366,900',
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--disable-gpu',
+    ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     'about:blank',
-  ], { stdio: 'ignore' });
+  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+  proc.stderr?.on('data', chunk => {
+    if (stderrBuf.length < 4000) stderrBuf += String(chunk);
+  });
 
   try {
     let wsUrl = null;
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 100; i++) {
+      if (proc.exitCode !== null) {
+        throw new Error(`Chrome exited early (${proc.exitCode}): ${stderrBuf.trim()}`);
+      }
       try {
         const resp = await fetch(`http://127.0.0.1:${cdpPort}/json/list`);
         const pages = await resp.json();
-        if (pages[0]?.webSocketDebuggerUrl) { wsUrl = pages[0].webSocketDebuggerUrl; break; }
+        wsUrl = pages.find(t => t.type === 'page')?.webSocketDebuggerUrl;
+        if (wsUrl) break;
       } catch {}
-      await sleep(200);
+      await sleep(250);
     }
-    if (!wsUrl) throw new Error('Chrome DevTools failed to start');
+    if (!wsUrl) throw new Error(`Chrome DevTools failed to start: ${stderrBuf.trim()}`);
 
     const ws = new WebSocket(wsUrl);
-    await new Promise(resolve => ws.addEventListener('open', resolve, { once: true }));
+    await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
     let mid = 0;
     const pend = new Map();
     const errors = [];
@@ -131,7 +142,7 @@ async function run() {
     await send('Log.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
     await send('Page.navigate', { url: baseUrl });
-    for (let w = 0; w < 30; w++) {
+    for (let w = 0; w < 40; w++) {
       await sleep(200);
       const st = await send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true });
       if (st.result?.value === 'complete') break;
