@@ -34,6 +34,6 @@ fi
 
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git add data/catalog_sources.md data/compare.md data/words-to-ignore.txt
+git add data/
 git commit -m "chore(sync): update atomistic catalogue from upstream ${up_sha:0:12}"
 git push origin HEAD:refs/heads/main
