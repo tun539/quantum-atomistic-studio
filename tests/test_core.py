@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from atomistic_studio.catalog import (  # noqa: E402
-    ROOT as PKG_ROOT,
+from atomistic_studio.catalog import ROOT as PKG_ROOT
+from atomistic_studio.catalog import (
     agent_compact,
     bibtex_text,
     build_inverted_index,
@@ -21,11 +21,11 @@ from atomistic_studio.catalog import (  # noqa: E402
     parse_catalog,
     select_records,
 )
-from atomistic_studio.cli import main as cli_main  # noqa: E402
-from atomistic_studio.mcp_server import call_tool, handle_request  # noqa: E402
-from atomistic_studio.quantum_parity import run_quantum_parity  # noqa: E402
-from atomistic_studio.umlip_distill import run_distillation_audit  # noqa: E402
-from atomistic_studio.vibronic_dynamics import simulate_vibronic  # noqa: E402
+from atomistic_studio.cli import main as cli_main
+from atomistic_studio.mcp_server import call_tool, handle_request
+from atomistic_studio.quantum_parity import run_quantum_parity
+from atomistic_studio.umlip_distill import run_distillation_audit
+from atomistic_studio.vibronic_dynamics import simulate_vibronic
 
 SAMPLE_MD = """# Methods
 - [Ignore Nav](#top)

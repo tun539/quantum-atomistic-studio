@@ -16,11 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from atomistic_studio.catalog import bibtex_text, build_catalog_bundle, compact_json, csv_text  # noqa: E402
-from atomistic_studio.quantum_parity import run_quantum_parity  # noqa: E402
-from atomistic_studio.registry import LIVE_URL, REPO_URL, SOURCES  # noqa: E402
-from atomistic_studio.umlip_distill import run_distillation_audit  # noqa: E402
-from atomistic_studio.vibronic_dynamics import simulate_vibronic  # noqa: E402
+from atomistic_studio.catalog import bibtex_text, build_catalog_bundle, compact_json, csv_text
+from atomistic_studio.quantum_parity import run_quantum_parity
+from atomistic_studio.registry import LIVE_URL, REPO_URL, SOURCES
+from atomistic_studio.umlip_distill import run_distillation_audit
+from atomistic_studio.vibronic_dynamics import simulate_vibronic
 
 STUDIO = ROOT / "studio"
 STATIC_EXTS = {".html", ".css", ".js", ".json", ".svg"}
@@ -30,7 +30,7 @@ ASSET_REF_RE = re.compile(r'((?:href|src)=["\'])([^"\'?#]+\.(?:css|js))(["\'])')
 def _git_revision() -> str:
     try:
         return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except Exception:
+    except (subprocess.SubprocessError, OSError):
         return "local"
 
 

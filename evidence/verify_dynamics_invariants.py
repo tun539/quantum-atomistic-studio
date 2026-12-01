@@ -9,9 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from atomistic_studio.quantum_parity import run_quantum_parity  # noqa: E402
-from atomistic_studio.umlip_distill import run_distillation_audit  # noqa: E402
-from atomistic_studio.vibronic_dynamics import simulate_vibronic  # noqa: E402
+from atomistic_studio.quantum_parity import run_quantum_parity
+from atomistic_studio.umlip_distill import run_distillation_audit
+from atomistic_studio.vibronic_dynamics import simulate_vibronic
 
 
 def main() -> dict:

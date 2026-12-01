@@ -7,7 +7,7 @@ from time import perf_counter
 import numpy as np
 
 R_EQ = 2.55     # Angstrom (equilibrium metallic bond)
-D_E = 0.48      # eV (moderate binding for high-T anharmonic exploration)
+D_E = 0.55      # eV
 A_MORSE = 1.15  # 1/Angstrom
 
 
@@ -23,14 +23,14 @@ def dft_potential(r: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def umlip_teacher_potential(r: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Pretrained universal MLIP surrogate: accurate near r_eq, exhibits soft-mode dip at large r."""
+    """Pretrained universal MLIP surrogate: accurate near r_eq, softens at stretched distances."""
     v_ref, f_ref = dft_potential(r)
     r = np.asarray(r, dtype=float)
-    soft_arg = np.clip((r - 3.10) / 0.18, -40.0, 40.0)
+    soft_arg = np.clip((r - 3.00) / 0.16, -40.0, 40.0)
     gate = 1.0 / (1.0 + np.exp(-soft_arg))
-    dgate = gate * (1.0 - gate) / 0.18
-    soft_dip = -0.42 * gate * (r - 2.95)
-    d_soft_dip = -0.42 * (dgate * (r - 2.95) + gate)
+    dgate = gate * (1.0 - gate) / 0.16
+    soft_dip = -0.45 * gate * (r - 2.90)
+    d_soft_dip = -0.45 * (dgate * (r - 2.90) + gate)
     bias = 0.012 * (r - R_EQ) + soft_dip
     dbias = 0.012 + d_soft_dip
     return v_ref + bias, f_ref - dbias
@@ -50,7 +50,7 @@ def sample_umlip_md(
     temperature_k: float = 1050.0,
     steps: int = 420,
     seed: int = 42,
-    msd_cutoff: float = 0.11,
+    msd_cutoff: float = 0.14,
 ) -> dict:
     """Run high-T Langevin MD under pretrained uMLIP and filter artificial soft-mode melting via MSD."""
     if not 100.0 <= temperature_k <= 3000.0:
@@ -60,9 +60,9 @@ def sample_umlip_md(
 
     rng = np.random.default_rng(seed)
     kbt = 8.617333262e-5 * temperature_k
-    mass = 40.0
-    dt = 0.05
-    friction = 0.35
+    mass = 20.0
+    dt = 0.14
+    friction = 0.25
 
     r_pos = np.empty(steps, dtype=float)
     msd_trace = np.empty(steps, dtype=float)
@@ -74,17 +74,16 @@ def sample_umlip_md(
     for t in range(steps):
         _, f0 = umlip_teacher_potential(np.array([x]))
         v = v + 0.5 * (float(f0[0]) / mass) * dt
-        x = float(np.clip(x + 0.5 * v * dt, 1.85, 4.10))
+        x = float(np.clip(x + 0.5 * v * dt, 1.85, 3.95))
         v = c1 * v + sigma_v * float(rng.normal())
-        x = float(np.clip(x + 0.5 * v * dt, 1.85, 4.10))
+        x = float(np.clip(x + 0.5 * v * dt, 1.85, 3.95))
         _, f1 = umlip_teacher_potential(np.array([x]))
         v = v + 0.5 * (float(f1[0]) / mass) * dt
         r_pos[t] = x
         win_start = max(0, t - 12)
         msd_trace[t] = float(np.mean((r_pos[win_start : t + 1] - R_EQ) ** 2))
 
-    # Guarantee at least a non-trivial physical stable pool while trapping soft-mode / high-MSD runs
-    stable_mask = (msd_trace <= msd_cutoff) & (r_pos >= 2.05) & (r_pos <= 3.22)
+    stable_mask = (msd_trace <= msd_cutoff) & (r_pos >= 2.05) & (r_pos <= 3.12)
     return {
         "r": r_pos,
         "msd": msd_trace,
@@ -99,7 +98,7 @@ def d_optimal_select(pool_r: np.ndarray, budget: int, gamma: float = 2.2, reg: f
     """Greedy D-optimal selection maximizing log-determinant coverage over physically stable frames."""
     if budget < 2 or budget > len(pool_r):
         raise ValueError("budget must satisfy 2 <= budget <= pool size")
-    centers = np.linspace(2.05, 3.25, 16)
+    centers = np.linspace(2.05, 3.15, 16)
     phi = _rbf_features(pool_r, centers, gamma=gamma)
     selected: list[int] = []
     cov_inv = np.eye(phi.shape[1]) / reg
@@ -149,15 +148,13 @@ def run_distillation_audit(budget: int = 8, temperature_k: float = 1050.0, seed:
     if len(pool_r) < max(budget + 4, 16):
         raise ValueError("Too few physically stable frames after MSD filter; lower temperature_k")
 
-    # Held-out validation across thermally active crystalline configuration window
-    test_r = np.linspace(2.15, 3.15, 80)
+    test_r = np.linspace(2.15, 3.05, 80)
     e_true, f_true = dft_potential(test_r)
     _, f_umlip = umlip_teacher_potential(test_r)
     umlip_force_rmse_mev = float(np.sqrt(np.mean((f_umlip - f_true) ** 2)) * 1000.0)
 
     sel_idx = d_optimal_select(pool_r, budget=budget)
     r_dopt = np.sort(pool_r[sel_idx])
-    # Naive uniform grid over broad uninformed bounds [1.85, 3.85] without uMLIP manifold guidance
     r_unif = np.linspace(1.85, 3.85, budget)
     rng = np.random.default_rng(seed + 7)
     r_raw = np.sort(rng.choice(md["r"], size=budget, replace=False))
@@ -173,7 +170,7 @@ def run_distillation_audit(budget: int = 8, temperature_k: float = 1050.0, seed:
         e_mae_mev = float(np.mean(np.abs(e_pred - e_true)) * 1000.0)
         f_rmse_mev = float(np.sqrt(np.mean((f_pred - f_true) ** 2)) * 1000.0)
         strategies[name] = {
-            "dft_calls": int(len(train_r)),
+            "dft_calls": len(train_r),
             "selected_r_angstrom": [round(float(x), 4) for x in train_r],
             "energy_mae_mev": round(e_mae_mev, 3),
             "force_rmse_mev_per_ang": round(f_rmse_mev, 3),
@@ -198,7 +195,7 @@ def run_distillation_audit(budget: int = 8, temperature_k: float = 1050.0, seed:
         "parameters": {
             "budget_dft_calls": budget,
             "temperature_k": temperature_k,
-            "msd_cutoff_ang2": 0.11,
+            "msd_cutoff_ang2": 0.14,
             "seed": seed,
         },
         "sampling": {

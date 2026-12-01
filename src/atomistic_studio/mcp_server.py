@@ -68,7 +68,7 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "budget": {"type": "integer", "default": 8, "minimum": 2, "maximum": 24},
-                "temperature_k": {"type": "number", "default": 950.0},
+                "temperature_k": {"type": "number", "default": 1050.0},
             },
         },
     },
@@ -128,7 +128,7 @@ def call_tool(name: str, args: dict | None = None) -> dict:
 
         res = run_distillation_audit(
             budget=int(args.get("budget", 8)),
-            temperature_k=float(args.get("temperature_k", 950.0)),
+            temperature_k=float(args.get("temperature_k", 1050.0)),
         )
         return {
             "schema": res["schema"],
@@ -192,7 +192,7 @@ def handle_request(req: dict) -> dict | None:
                 "id": req_id,
                 "result": {"content": [{"type": "text", "text": json.dumps(payload, separators=(",", ":"))}]},
             }
-        except Exception as exc:
+        except (KeyError, TypeError, ValueError, OSError) as exc:
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": str(exc)}}
     return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
 

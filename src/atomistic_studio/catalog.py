@@ -45,7 +45,7 @@ def _primary_link(line: str, start: int) -> tuple[str, str]:
 
 
 def _clean(text: str) -> str:
-    return " ".join(html.unescape(re.sub(r"<br\s*/?>", " ", text, flags=re.I)).split())
+    return " ".join(html.unescape(re.sub(r"<br\s*/?>", " ", text, flags=re.IGNORECASE)).split())
 
 
 def source_kind(url: str) -> str:
@@ -129,7 +129,7 @@ def parse_catalog(text: str) -> list[dict]:
     for rec in records.values():
         rec["description"] = " ".join(dict.fromkeys(m["description"] for m in rec["mentions"]))
         searchable = rec["name"] + " " + rec["description"]
-        rec["tags"] = [tag for tag, pat in TAGS.items() if re.search(pat, searchable, re.I)]
+        rec["tags"] = [tag for tag, pat in TAGS.items() if re.search(pat, searchable, re.IGNORECASE)]
 
     return sorted(records.values(), key=lambda r: (r["name"].casefold(), r["url"]))
 

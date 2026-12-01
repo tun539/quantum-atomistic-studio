@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from atomistic_studio.quantum_parity import h2_sto3g_energies  # noqa: E402
+from atomistic_studio.quantum_parity import h2_sto3g_energies
 
 
 def main() -> dict:
