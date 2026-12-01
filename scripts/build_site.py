@@ -1,4 +1,4 @@
-"""Compile the lean single-shell Studio, 8 precomputed simulations, inverted index, llms.txt, and ZIP."""
+"""Compile lean Studio, 8 precomputed simulations, slimmed bundle, llms.txt & offline ZIP."""
 
 from __future__ import annotations
 
@@ -37,10 +37,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "_site")
     ap.add_argument("--source", type=Path, default=ROOT / "data" / "catalog_sources.md")
     args = ap.parse_args(argv)
-
     out = args.out.resolve()
     if out in {ROOT, STUDIO}:
-        ap.error("Output directory must not overwrite repo root or studio/")
+        ap.error("Bad --out directory")
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -55,10 +54,17 @@ def main(argv: list[str] | None = None) -> int:
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, dest)
 
-    bundle = compact_json({"catalog": cat, "sims": sims, "prd": prd}).replace("<", "\\u003c")
+    # Slim embedded bundle (~45% smaller payload for fast mobile page load)
+    slim_cat = {
+        "schema": cat["schema"],
+        "revision": rev,
+        "count": cat["count"],
+        "index": cat["index"],
+        "records": [{"id": r["id"], "name": r["name"], "url": r["url"], "kind": r["kind"], "categories": r["categories"], "tags": r["tags"], "description": r["description"], "lines": [m["line"] for m in r["mentions"]]} for r in cat["records"]],
+    }
+    bundle = compact_json({"catalog": slim_cat, "sims": sims, "prd": prd}).replace("<", "\\u003c")
     tag = rev[:8] if rev != "local" else datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
-    html = (STUDIO / "index.html").read_text(encoding="utf-8").replace("__QAS_BUNDLE__", bundle)
-    html = ASSET_RE.sub(lambda m: f"{m[1]}{m[2]}?v={tag}{m[3]}" if (out / m[2]).is_file() else m[0], html)
+    html = ASSET_RE.sub(lambda m: f"{m[1]}{m[2]}?v={tag}{m[3]}" if (out / m[2]).is_file() else m[0], (STUDIO / "index.html").read_text(encoding="utf-8").replace("__QAS_BUNDLE__", bundle))
     (out / "index.html").write_text(html, encoding="utf-8")
 
     (out / "catalog.json").write_text(compact_json(cat) + "\n", encoding="utf-8")
@@ -66,26 +72,11 @@ def main(argv: list[str] | None = None) -> int:
     (out / "catalog.bib").write_text(bibtex_text(cat["records"]), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
-    llms = (
-        f"# Quantum Atomistic Studio\n\n> {cat['count']} atomistic ML models, {len(sims)} verified simulations, MCP server (`qas-mcp`), and 7 CI physics oracles (ASE, PySCF, QuTiP, pymatgen, RDKit, Biopython, PyBaMM).\n\n"
-        f"- Live: {LIVE_URL}\n- Repo: {REPO_URL}\n- CLI: `qas sim <id> --agent` · `qas search <q> --agent`\n- MCP: `qas-mcp`\n\n## Simulations\n"
-        + "\n".join(f"- `{s[0]}`: {s[1]} — {s[2]}" for s in SIM_META)
-        + "\n\n## Sources\n"
-        + "\n".join(f"- {s['pillar']}: {s['url']}" for s in SOURCES)
-        + "\n"
-    )
+    llms = f"# Quantum Atomistic Studio\n\n> {cat['count']} atomistic ML models, {len(sims)} verified simulations, `qas-mcp` server, and 7 CI oracles.\n\n- Live: {LIVE_URL}\n- Repo: {REPO_URL}\n- CLI: `qas sim <id> --agent` · `qas search <q> --agent`\n\n## Simulations\n" + "\n".join(f"- `{s[0]}`: {s[1]} — {s[2]}" for s in SIM_META) + "\n\n## Sources\n" + "\n".join(f"- {s['pillar']}: {s['url']}" for s in SOURCES) + "\n"
     (out / "llms.txt").write_text(llms, encoding="utf-8")
-    (out / "llms-full.txt").write_text(
-        llms + "\n## Live Simulation Metrics\n" + "\n".join(f"- `{k}`: {compact_json(v['metrics'])}" for k, v in sims.items()) + "\n",
-        encoding="utf-8",
-    )
+    (out / "llms-full.txt").write_text(llms + "\n## Metrics\n" + "\n".join(f"- `{k}`: {compact_json(v['metrics'])}" for k, v in sims.items()) + "\n", encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {LIVE_URL}sitemap.xml\n", encoding="utf-8")
-    (out / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"  <url><loc>{LIVE_URL}{p}</loc></url>\n" for p in ("", "llms.txt", "llms-full.txt", "catalog.json"))
-        + "</urlset>\n",
-        encoding="utf-8",
-    )
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{LIVE_URL}{p}</loc></url>\n" for p in ("", "llms.txt", "llms-full.txt", "catalog.json")) + "</urlset>\n", encoding="utf-8")
 
     zip_path = out / "quantum-atomistic-studio-offline.zip"
     with ZipFile(zip_path, "w", ZIP_DEFLATED) as zf:
@@ -94,10 +85,9 @@ def main(argv: list[str] | None = None) -> int:
                 zf.write(f, Path("QuantumAtomisticStudio") / f.relative_to(out))
     with ZipFile(zip_path) as zf:
         if bad := zf.testzip():
-            raise OSError(f"Corrupt ZIP entry: {bad}")
+            raise OSError(f"Corrupt ZIP: {bad}")
 
-    meta = {"revision": rev, "builtAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"), "models": cat["count"], "simulations": len(sims), "sourceSha256": cat["source_sha256"]}
-    (out / "build-info.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    (out / "build-info.json").write_text(json.dumps({"revision": rev, "builtAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"), "models": cat["count"], "simulations": len(sims), "sourceSha256": cat["source_sha256"]}, indent=2) + "\n", encoding="utf-8")
     print(f"Built {cat['count']} models & {len(sims)} simulations into {out}")
     return 0
 

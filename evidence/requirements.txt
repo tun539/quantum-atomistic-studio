@@ -1,9 +1,0 @@
-numpy>=1.26.0
-scipy>=1.13.0
-ase>=3.23.0
-pyscf>=2.7,<3
-pymatgen>=2024.8.9
-rdkit>=2024.3
-biopython>=1.83
-pybamm>=25.6.0
-qutip>=5.0

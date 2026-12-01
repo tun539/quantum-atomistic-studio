@@ -13,7 +13,14 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from atomistic_studio.catalog import ROOT as PKG_ROOT
-from atomistic_studio.catalog import agent_compact, bibtex_text, build_inverted_index, csv_text, parse_catalog, select_records
+from atomistic_studio.catalog import (
+    agent_compact,
+    bibtex_text,
+    build_inverted_index,
+    csv_text,
+    parse_catalog,
+    select_records,
+)
 from atomistic_studio.cli import main as cli_main
 from atomistic_studio.mcp_server import call_tool, handle_request
 from atomistic_studio.registry import SIM_META

@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Quantum Atomistic Studio · 8 Simulations &amp; 180+ Atomistic ML Models</title>
-  <meta name="description" content="Zero-backend drylab platform: 180+ atomistic ML models, 8 physics/quantum/chemistry simulations, MCP server, and 7-oracle verification (ASE, PySCF, QuTiP, pymatgen, RDKit, Biopython, PyBaMM).">
+  <title>Quantum Atomistic Studio · 8 Simulations &amp; 180+ ML Models</title>
+  <meta name="description" content="Zero-backend drylab workbench: 8 quantum/physics/chemistry simulations, 180+ atomistic ML models, MCP server, and 7-oracle CI verification.">
   <meta property="og:title" content="Quantum Atomistic Studio">
-  <meta property="og:description" content="8 real-time drylab simulations + 180+ atomistic ML models + SHA-256 packets + MCP agent integration.">
+  <meta property="og:description" content="8 real-time drylab simulations + 180+ atomistic ML models + SHA-256 packets + MCP agent server.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tun539.github.io/quantum-atomistic-studio/">
   <link rel="canonical" href="https://tun539.github.io/quantum-atomistic-studio/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="studio.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Quantum Atomistic Studio","applicationCategory":"ScientificApplication","operatingSystem":"Web, Linux, macOS, Windows","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/tun539/quantum-atomistic-studio","url":"https://tun539.github.io/quantum-atomistic-studio/","author":{"@type":"Person","name":"Minh Tuan Ngo"},"keywords":["atomistic ML","uMLIP distillation","vibronic dynamics","VQE","ASE","PySCF","QuTiP","pymatgen","RDKit","PyBaMM","MCP"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Quantum Atomistic Studio","applicationCategory":"ScientificApplication","operatingSystem":"Web, Linux, macOS, Windows","license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/tun539/quantum-atomistic-studio","url":"https://tun539.github.io/quantum-atomistic-studio/","author":{"@type":"Person","name":"Minh Tuan Ngo"},"keywords":["atomistic ML","uMLIP","vibronic","VQE","ASE","PySCF","QuTiP","pymatgen","RDKit","PyBaMM","MCP"]}</script>
 </head>
 <body>
   <header class="topbar">
@@ -20,7 +20,7 @@
       <a class="brand" href="./"><span class="mark">⚛</span><span>Quantum Atomistic Studio</span></a>
       <div class="row">
         <button type="button" id="btn-tour" class="primary">30s Guided Demo</button>
-        <button type="button" id="btn-cmd">⌘K / Ctrl+K</button>
+        <button type="button" id="btn-cmd">Ctrl+K</button>
         <button type="button" id="btn-share">Share</button>
         <button type="button" id="btn-cb" aria-pressed="false">Okabe–Ito</button>
         <button type="button" data-lang="en" aria-pressed="true">EN</button>
@@ -29,140 +29,65 @@
       </div>
     </div>
   </header>
-
   <main class="wrap">
     <section class="hero">
       <h1 id="hero-title">Quantum Atomistic Studio</h1>
-      <p id="hero-desc">8 verified comp-chem, quantum &amp; physics simulations + 180+ atomistic ML models in a zero-backend browser workbench.</p>
-      <div class="row" style="margin-top:10px">
-        <span class="pill-trust">8 Live Simulations</span>
-        <span class="pill-trust">7 CI Oracles: ASE · PySCF · QuTiP · pymatgen · RDKit · Bio · PyBaMM</span>
-        <span class="pill-trust">100x Token Cut (qas-mcp)</span>
-        <span class="pill-trust">SHA-256 Packets · Offline ZIP</span>
+      <p id="hero-desc">8 verified comp-chem, quantum &amp; physics simulations + 180+ atomistic ML models.</p>
+      <div class="row" style="margin-top:8px">
+        <span class="pill-trust">8 Live Sims</span><span class="pill-trust">7 CI Oracles: ASE·PySCF·QuTiP·pymatgen·RDKit·Bio·PyBaMM</span><span class="pill-trust">100x Token Cut (qas-mcp)</span><span class="pill-trust">SHA-256 · Offline ZIP</span>
       </div>
     </section>
-
-    <section class="panel row" style="justify-content:space-between;padding:10px 14px">
-      <div class="row">
-        <strong>Role:</strong>
-        <button type="button" class="pill" data-aud="newcomer" aria-pressed="true">Newcomer</button>
-        <button type="button" class="pill" data-aud="compchem" aria-pressed="false">Comp-Chem</button>
-        <button type="button" class="pill" data-aud="quantum" aria-pressed="false">ML &amp; Quantum</button>
-        <button type="button" class="pill" data-aud="gsoc" aria-pressed="false">GSoC 2027 / PI</button>
-      </div>
-      <span id="aud-note" style="font-size:12.5px;color:var(--mut)"></span>
+    <section class="panel row" style="justify-content:space-between;padding:8px 12px">
+      <div class="row"><strong>Role:</strong><button type="button" class="pill" data-aud="newcomer" aria-pressed="true">Newcomer</button><button type="button" class="pill" data-aud="compchem" aria-pressed="false">Comp-Chem</button><button type="button" class="pill" data-aud="quantum" aria-pressed="false">ML &amp; Quantum</button><button type="button" class="pill" data-aud="gsoc" aria-pressed="false">GSoC 2027</button></div>
+      <span id="aud-note" style="font-size:12px;color:var(--mut)"></span>
     </section>
-
     <nav class="tabs" role="tablist">
       <button type="button" class="tab-btn" role="tab" id="t-sims" data-tab="sims" aria-selected="true">1. 8 Simulation Labs</button>
       <button type="button" class="tab-btn" role="tab" id="t-atlas" data-tab="atlas" aria-selected="false">2. Model Atlas</button>
-      <button type="button" class="tab-btn" role="tab" id="t-parity" data-tab="parity" aria-selected="false">3. 7-Oracle Parity &amp; Copilot</button>
+      <button type="button" class="tab-btn" role="tab" id="t-parity" data-tab="parity" aria-selected="false">3. 7-Oracle Parity &amp; AI</button>
       <button type="button" class="tab-btn" role="tab" id="t-workspace" data-tab="workspace" aria-selected="false">4. SHA-256 Evidence</button>
     </nav>
-
-    <p id="status-msg" aria-live="polite" style="font-size:12.5px;min-height:17px"></p>
-
-    <div class="g2" style="margin-bottom:14px">
+    <p id="status-msg" aria-live="polite" style="font-size:12px;min-height:16px"></p>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="panel" style="margin:0"><h3>3D Interactive Viewport</h3><canvas id="mol3d-canvas" class="mol3d"></canvas></div>
       <div class="panel" style="margin:0">
-        <h3>3D Interactive Viewport</h3>
-        <canvas id="mol3d-canvas" class="mol3d"></canvas>
-      </div>
-      <div class="panel" style="margin:0">
-        <h3>Colab / Python JSON Bridge &amp; AI Exports</h3>
-        <p>Drop any <code>qas sim &lt;id&gt; --out out.json</code> file here to inspect locally — zero upload.</p>
+        <h3>Colab JSON Bridge &amp; AI Endpoints</h3>
+        <p>Import <code>qas sim &lt;id&gt; --out out.json</code> locally.</p>
         <input type="file" id="colab-file" accept=".json" aria-label="Import Python JSON">
-        <div class="kpis" style="grid-template-columns:1fr 1fr;margin:10px 0 8px">
-          <div class="kpi"><div class="lb">MCP Server</div><div class="vl" style="font-size:13.5px"><code>qas-mcp</code></div></div>
-          <div class="kpi"><div class="lb">Compact CLI</div><div class="vl" style="font-size:13.5px"><code>qas sim &lt;id&gt; --agent</code></div></div>
-        </div>
-        <div class="row">
-          <a class="btn" href="llms.txt">llms.txt</a>
-          <a class="btn" href="catalog.json">catalog.json</a>
-          <a class="btn" href="catalog.csv">catalog.csv</a>
-          <a class="btn" href="catalog.bib">catalog.bib</a>
-        </div>
+        <div class="kpis" style="grid-template-columns:1fr 1fr;margin:8px 0"><div class="kpi"><div class="lb">MCP Server</div><div class="vl" style="font-size:13px"><code>qas-mcp</code></div></div><div class="kpi"><div class="lb">Compact CLI</div><div class="vl" style="font-size:13px"><code>qas sim &lt;id&gt; --agent</code></div></div></div>
+        <div class="row"><a class="btn" href="llms.txt">llms.txt</a><a class="btn" href="catalog.json">catalog.json</a><a class="btn" href="catalog.csv">catalog.csv</a><a class="btn" href="catalog.bib">catalog.bib</a></div>
       </div>
     </div>
-
-    <!-- TAB 1: UNIFIED 8-SIMULATION WORKBENCH -->
     <section id="tab-sims" class="tab-panel panel">
-      <div class="row" id="sim-pills" style="margin-bottom:10px"></div>
-      <h2 id="sim-title">Simulation Lab</h2>
-      <p id="sim-sub"></p>
-      <div id="sim-sliders" class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0"></div>
+      <div class="row" id="sim-pills" style="margin-bottom:8px"></div>
+      <h2 id="sim-title">Simulation Lab</h2><p id="sim-sub"></p>
+      <div id="sim-sliders" class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:8px 0"></div>
       <div id="sim-kpis" class="kpis"></div>
-      <div class="g2">
-        <div class="viz" id="sim-chart"></div>
-        <div class="viz" id="sim-bars"></div>
-      </div>
-      <button type="button" id="btn-save-sim" class="primary" style="margin-top:10px">Capture Evidence Packet</button>
+      <div class="g2"><div class="viz" id="sim-chart"></div><div class="viz" id="sim-bars"></div></div>
+      <button type="button" id="btn-save-sim" class="primary" style="margin-top:8px">Capture Evidence Packet</button>
     </section>
-
-    <!-- TAB 2: INVERTED-INDEX ATLAS -->
     <section id="tab-atlas" class="tab-panel panel" hidden>
       <h2>Atomistic ML Model Atlas (Sub-ms Inverted Index)</h2>
-      <div class="filters">
-        <label>Search<input type="search" id="f-query" placeholder="equivariant, MACE, wave function..."></label>
-        <label>Family<select id="f-cat"><option value="">All families</option></select></label>
-        <label>Capability<select id="f-tag"><option value="">Any tag</option></select></label>
-        <label>Source<select id="f-kind"><option value="">All sources</option></select></label>
-      </div>
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <strong id="atlas-count">0 models</strong>
-        <div class="row">
-          <button type="button" id="btn-reset">Reset</button>
-          <button type="button" id="btn-compare">Compare (0)</button>
-          <button type="button" id="btn-export-json" disabled>Export JSON</button>
-          <button type="button" id="btn-export-bib" disabled>Export BibTeX</button>
-        </div>
-      </div>
+      <div class="filters"><label>Search<input type="search" id="f-query" placeholder="equivariant, MACE..."></label><label>Family<select id="f-cat"><option value="">All</option></select></label><label>Tag<select id="f-tag"><option value="">Any</option></select></label><label>Source<select id="f-kind"><option value="">All</option></select></label></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><strong id="atlas-count">0 models</strong><div class="row"><button type="button" id="btn-reset">Reset</button><button type="button" id="btn-compare">Compare (0)</button><button type="button" id="btn-export-json" disabled>JSON</button><button type="button" id="btn-export-bib" disabled>BibTeX</button></div></div>
       <div id="atlas-compare" class="panel" hidden><div id="atlas-compare-body" class="tablewrap"></div></div>
-      <div id="atlas-list" class="cards"></div>
-      <button type="button" id="btn-more" style="margin-top:10px">Show more models</button>
+      <div id="atlas-list" class="cards"></div><button type="button" id="btn-more" style="margin-top:8px">Show more</button>
     </section>
-
-    <!-- TAB 3: 7-ORACLE PARITY & COPILOT -->
     <section id="tab-parity" class="tab-panel panel" hidden>
-      <h2>AI Copilot Method Recommender</h2>
-      <div class="filters cp">
-        <label>System<select id="cp-system"><option value="crystal">Crystal / Periodic</option><option value="molecule">Organic / Molecule</option><option value="excited_state">Photoexcited / Vibronic</option><option value="spin_magnet">Quantum Magnet</option><option value="battery">Li-Ion Battery</option><option value="catalysis">Catalysis Volcano</option></select></label>
-        <label>Budget<select id="cp-budget"><option value="minimal">Minimal (uMLIP Active)</option><option value="standard">Standard</option></select></label>
-        <label>Keywords<input type="text" id="cp-query" placeholder="equivariant, MACE, DFT..."></label>
-        <label style="justify-content:end"><button type="button" id="btn-copilot">Recommend</button></label>
-      </div>
-      <div id="copilot-out" style="margin-bottom:14px"></div>
-      <h3>Declarative 7-Oracle Verifier Matrix (<code>benchmarks.prd.json</code>)</h3>
-      <div id="prd-filters" class="row" style="margin-bottom:8px"></div>
-      <div id="prd-table" class="tablewrap"></div>
+      <h2>AI Copilot Recommender</h2>
+      <div class="filters cp"><label>System<select id="cp-system"><option value="crystal">Crystal</option><option value="molecule">Molecule</option><option value="excited_state">Vibronic</option><option value="spin_magnet">Quantum Magnet</option><option value="battery">Battery</option><option value="catalysis">Catalysis</option></select></label><label>Budget<select id="cp-budget"><option value="minimal">Minimal DFT</option><option value="standard">Standard</option></select></label><label>Keywords<input type="text" id="cp-query" placeholder="equivariant, MACE..."></label><label style="justify-content:end"><button type="button" id="btn-copilot">Recommend</button></label></div>
+      <div id="copilot-out" style="margin-bottom:12px"></div>
+      <h3>7-Oracle Verifier Matrix (<code>benchmarks.prd.json</code>)</h3>
+      <div id="prd-filters" class="row" style="margin-bottom:8px"></div><div id="prd-table" class="tablewrap"></div>
     </section>
-
-    <!-- TAB 4: SHA-256 EVIDENCE WORKSPACE -->
     <section id="tab-workspace" class="tab-panel panel" hidden>
       <h2>Tamper-Evident SHA-256 Evidence Workspace</h2>
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <strong id="ws-count">0 packet(s) saved</strong>
-        <div class="row">
-          <button type="button" id="btn-ws-json">Export JSON</button>
-          <button type="button" id="btn-ws-md">Export Markdown</button>
-          <button type="button" id="btn-ws-clear">Clear</button>
-        </div>
-      </div>
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><strong id="ws-count">0 packet(s) saved</strong><div class="row"><button type="button" id="btn-ws-json">JSON</button><button type="button" id="btn-ws-md">Markdown</button><button type="button" id="btn-ws-clear">Clear</button></div></div>
       <div id="ws-list" class="cards"></div>
     </section>
-
-    <footer>
-      <p>Sources: <a href="https://github.com/Eipgen/Atomistic-Machine-Learning-for-Computational-Chemistry">Atomistic ML Catalogue</a> · <a href="https://www.nature.com/articles/s41524-026-02023-y">npj Comput. Mater. 2026</a> · <a href="https://phys.org/news/2025-05-quantum-simulation-captures-driven-chemical.html">JACS 2025 Vibronic</a> · <a href="https://www.u-tokyo.ac.jp/adm/uci/en/projects/quantum/project_00025.html">UTokyo Q25</a> · <span id="rev-label">rev local</span></p>
-    </footer>
+    <footer><p><a href="https://github.com/Eipgen/Atomistic-Machine-Learning-for-Computational-Chemistry">Catalogue</a> · <a href="https://www.nature.com/articles/s41524-026-02023-y">npj 2026</a> · <a href="https://phys.org/news/2025-05-quantum-simulation-captures-driven-chemical.html">JACS 2025</a> · <a href="https://www.u-tokyo.ac.jp/adm/uci/en/projects/quantum/project_00025.html">UTokyo Q25</a> · <span id="rev-label">rev local</span></p></footer>
   </main>
-
-  <div id="palette-modal" class="backdrop" hidden>
-    <div class="modal" role="dialog" aria-label="Command Palette">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px"><strong>Quick Jump (8 Sims &amp; 180+ Models)</strong><button type="button" id="palette-close">Esc</button></div>
-      <input type="search" id="palette-input" placeholder="Type simulation or model name..." style="width:100%">
-      <div id="palette-list" class="pal-list"></div>
-    </div>
-  </div>
-
+  <div id="palette-modal" class="backdrop" hidden><div class="modal" role="dialog" aria-label="Command Palette"><div class="row" style="justify-content:space-between;margin-bottom:6px"><strong>Quick Jump</strong><button type="button" id="palette-close">Esc</button></div><input type="search" id="palette-input" placeholder="Sim or model..." style="width:100%"><div id="palette-list" class="pal-list"></div></div></div>
   <script id="qas-bundle" type="application/json">__QAS_BUNDLE__</script>
   <script src="app.js"></script>
 </body>
