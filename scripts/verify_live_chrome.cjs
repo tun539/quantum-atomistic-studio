@@ -16,6 +16,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
   '.json': 'application/json',
   '.csv': 'text/csv',
   '.bib': 'application/x-bibtex',
@@ -110,7 +111,12 @@ async function run() {
         const p = pend.get(d.id);
         pend.delete(d.id);
         d.error ? p.reject(new Error(d.error.message)) : p.resolve(d.result);
-      } else if (d.method === 'Runtime.exceptionThrown' || (d.method === 'Log.entryAdded' && d.params?.entry?.level === 'error' && !/favicon/.test(d.params?.entry?.text || ''))) {
+      } else if (
+        d.method === 'Runtime.exceptionThrown' ||
+        (d.method === 'Log.entryAdded' &&
+          d.params?.entry?.level === 'error' &&
+          !/favicon/.test((d.params?.entry?.url || '') + (d.params?.entry?.text || '')))
+      ) {
         errors.push(d);
       }
     };
@@ -132,7 +138,6 @@ async function run() {
     }
     await sleep(500);
 
-    // Inspect initial atlas tab, then step through umlip, vibronic, parity, workspace
     for (const tabId of ['atlas', 'umlip', 'vibronic', 'parity', 'workspace']) {
       await send('Runtime.evaluate', { expression: `document.getElementById('t-${tabId}').click()`, returnByValue: true });
       await sleep(250);
@@ -160,7 +165,6 @@ async function run() {
       }
     }
 
-    // Mobile 390x844 check
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await sleep(150);
     const mob = await send('Runtime.evaluate', {
@@ -169,11 +173,13 @@ async function run() {
     });
     if (mob.result.value) throw new Error('Mobile horizontal overflow detected at 390x844');
 
-    // Trigger 30s guided demo + check evidence packet created
     await send('Runtime.evaluate', { expression: `document.getElementById('btn-tour').click()`, returnByValue: true });
-    await sleep(300);
+    await sleep(400);
     const wsCount = await send('Runtime.evaluate', { expression: `document.getElementById('ws-count').textContent`, returnByValue: true });
     console.log(`MobileOverflow=false | GuidedTourWorkspace="${wsCount.result.value}" | RuntimeErrors=${errors.length}`);
+    if (!String(wsCount.result.value).startsWith('1 packet')) {
+      throw new Error(`Expected guided tour to save 1 evidence packet, got: ${wsCount.result.value}`);
+    }
     if (errors.length) throw new Error(`Console/runtime errors: ${JSON.stringify(errors)}`);
     ws.close();
   } finally {

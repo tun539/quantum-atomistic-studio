@@ -357,6 +357,7 @@
       renderAtlas();
       switchTab('umlip');
       const p = await capturePacket('tour', '30s Quickstart Audit', 'Filtered equivariant models + verified uMLIP distillation', { models: records.length }, 'qas-tour/1');
+      renderWorkspace();
       setStatus(`Guided demo complete · Packet ${p.sha256.slice(0, 12)} saved.`);
     };
 
@@ -365,7 +366,6 @@
       try { await navigator.clipboard.writeText(u); setStatus('Permalink copied to clipboard.'); } catch { setStatus(u); }
     };
 
-    // Ctrl+K Command Palette
     const openPalette = () => { byId('palette-modal').hidden = false; byId('palette-input').value = ''; renderPalette(''); byId('palette-input').focus(); };
     const closePalette = () => { byId('palette-modal').hidden = true; };
     byId('btn-cmd').onclick = openPalette;
@@ -393,7 +393,6 @@
     });
   }
 
-  // Hydrate initial state and URL snapshot
   populateFilters();
   bindEvents();
   const params = new URLSearchParams(location.search);

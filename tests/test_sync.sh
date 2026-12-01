@@ -14,7 +14,7 @@ git -C "$tmp/upstream" add README.md
 git -C "$tmp/upstream" commit -qm "Upstream seed"
 
 git clone -q --bare "$tmp/upstream" "$tmp/fork.git"
-git init -q -b main "$tmp/work"
+git clone -q "$tmp/fork.git" "$tmp/work"
 git -C "$tmp/work" config user.name "Sync Test"
 git -C "$tmp/work" config user.email "sync@example.invalid"
 mkdir -p "$tmp/work/data" "$tmp/work/scripts" "$tmp/work/src" "$tmp/work/tests"
@@ -25,8 +25,7 @@ cp "$base/tests/test_core.py" "$tmp/work/tests/"
 cp "$base/pyproject.toml" "$tmp/work/"
 git -C "$tmp/work" add .
 git -C "$tmp/work" commit -qm "Init studio"
-git -C "$tmp/work" remote add origin "$tmp/fork.git"
-git -C "$tmp/work" push -q -u origin main
+git -C "$tmp/work" push -q origin HEAD:refs/heads/main
 
 cd "$tmp/work"
 export QAS_UPSTREAM="$tmp/upstream"

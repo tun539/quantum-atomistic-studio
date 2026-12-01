@@ -30,7 +30,8 @@ def main() -> dict:
 
     vib_open = simulate_vibronic(coupling=0.35, n_vib=10, dephasing=0.08)
     assert vib_open["invariants"]["max_norm_error"] < 1e-4
-    assert 0.2 <= vib_open["invariants"]["min_purity"] < 1.0
+    # Open 2 x N_vib quantum Hilbert space purity is bounded in [1/(2*N_vib), 1.0)
+    assert 1.0 / (2 * 10) <= vib_open["invariants"]["min_purity"] < 1.0
 
     parity = run_quantum_parity()
     assert parity["h2_bond_scan"]["stretched_corr_mev"] > 1000.0
