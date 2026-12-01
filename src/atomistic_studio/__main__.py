@@ -1,4 +1,4 @@
-"""Allow `python -m atomistic_studio` execution."""
+"""Allow `python -m atomistic_studio` CLI execution."""
 
 from .cli import main
 

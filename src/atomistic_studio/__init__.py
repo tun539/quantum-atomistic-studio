@@ -1,4 +1,4 @@
-"""Quantum Atomistic Studio — lean 1% foundational core for comp-chem, MLIP & quantum dynamics."""
+"""Quantum Atomistic Studio v0.2 — lean, high-speed computational chemistry & quantum core."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["__version__"]

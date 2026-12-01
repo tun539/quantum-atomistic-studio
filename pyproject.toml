@@ -4,25 +4,24 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quantum-atomistic-studio"
-version = "0.1.0"
-description = "Unified atomistic ML catalog, data-efficient uMLIP distillation, light-driven vibronic quantum dynamics, and first-principles parity studio"
+version = "0.2.0"
+description = "Lean drylab studio: 180+ atomistic ML models, 8 physics/quantum simulations, built-in MCP server, and 7-engine scientific verification"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [{name = "Minh Tuan Ngo"}]
 dependencies = ["numpy>=1.26,<3", "scipy>=1.13,<2"]
-keywords = [
-  "atomistic machine learning",
-  "computational chemistry",
-  "machine learning interatomic potentials",
-  "quantum dynamics",
-  "vibronic coupling",
-  "active learning",
-  "mcp server",
-]
 
 [project.optional-dependencies]
-science = ["ase>=3.23.0", "pyscf>=2.7,<3", "pymatgen>=2024.8.9", "rdkit>=2024.3"]
+science = [
+  "ase>=3.23.0",
+  "pyscf>=2.7,<3",
+  "pymatgen>=2024.8.9",
+  "rdkit>=2024.3",
+  "biopython>=1.83",
+  "pybamm>=25.6.0",
+  "qutip>=5.0",
+]
 dev = ["ruff>=0.9,<1", "pytest>=8,<10"]
 
 [project.urls]

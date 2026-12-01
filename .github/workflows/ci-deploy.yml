@@ -32,7 +32,7 @@ jobs:
       - run: ruff check .
       - run: pytest -q
       - run: qas map --agent
-      - run: qas check --agent
+      - run: qas sim vqe_ansatz --agent
       - if: matrix.python == '3.12'
         run: bash tests/test_sync.sh
 
@@ -45,7 +45,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install -e ".[science]"
-      - run: python evidence/run_all.py
+      - run: python evidence/verify_science.py
       - uses: actions/upload-artifact@v4
         with:
           name: science-audit-report
@@ -65,13 +65,13 @@ jobs:
       - run: python -m pip install -e .
       - run: python scripts/build_site.py --out _site
       - run: node tests/test_web.cjs
-      - name: Run headless Chrome E2E & visual audit
+      - name: Run headless Chrome E2E across all 8 simulations
         run: |
           CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
           if [ -n "$CHROME_BIN" ]; then
             CHROME_PATH="$CHROME_BIN" node scripts/verify_live_chrome.cjs --studio-dir _site
           else
-            echo "::warning::No Chrome binary available on runner; skipping browser CDP audit"
+            echo "::warning::No Chrome binary available on runner; skipping browser audit"
           fi
       - uses: actions/upload-artifact@v4
         with:
