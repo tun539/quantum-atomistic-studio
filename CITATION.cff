@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite this software, the exact Git commit revision, and any exported evidence SHA-256."
+title: Quantum Atomistic Studio
+type: software
+authors:
+  - family-names: Ngo
+    given-names: Minh Tuan
+version: 0.1.0
+license: MIT
+repository-code: https://github.com/tun539/quantum-atomistic-studio
+url: https://tun539.github.io/quantum-atomistic-studio/
+keywords:
+  - atomistic machine learning
+  - universal interatomic potentials
+  - active learning
+  - vibronic quantum dynamics
+  - computational chemistry
+  - model context protocol
