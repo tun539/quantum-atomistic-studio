@@ -1,0 +1,15 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "Quantum Atomistic Studio",
+  "description": "Lean drylab workbench: 180+ atomistic ML models, 8 interactive physics/quantum/chemistry simulations, built-in MCP server, and 7-oracle CI verification (ASE, PySCF, QuTiP, pymatgen, RDKit, Biopython, PyBaMM).",
+  "version": "0.2.0",
+  "license": "https://spdx.org/licenses/MIT",
+  "codeRepository": "https://github.com/tun539/quantum-atomistic-studio",
+  "issueTracker": "https://github.com/tun539/quantum-atomistic-studio/issues",
+  "programmingLanguage": ["Python", "JavaScript", "HTML", "CSS", "Shell"],
+  "runtimePlatform": ["Python >= 3.10", "Browser (ES2022)"],
+  "applicationCategory": "Computational Chemistry / Quantum Dynamics / Materials ML",
+  "keywords": ["atomistic ML", "uMLIP", "vibronic dynamics", "VQE", "ASE", "PySCF", "QuTiP", "pymatgen", "RDKit", "Biopython", "PyBaMM", "MCP", "GSoC 2027"],
+  "author": [{"@type": "Person", "givenName": "Minh Tuan", "familyName": "Ngo"}]
+}

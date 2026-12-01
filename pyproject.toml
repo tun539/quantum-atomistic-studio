@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantum-atomistic-studio"
+version = "0.2.0"
+description = "Lean drylab studio: 180+ atomistic ML models, 8 physics/quantum simulations, built-in MCP server, and 7-engine scientific verification"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Minh Tuan Ngo"}]
+dependencies = ["numpy>=1.26,<3", "scipy>=1.13,<2"]
+
+[project.optional-dependencies]
+science = [
+  "ase>=3.23.0",
+  "pyscf>=2.7,<3",
+  "pymatgen>=2024.8.9",
+  "rdkit>=2024.3",
+  "biopython>=1.83",
+  "pybamm>=25.6.0",
+  "qutip>=5.0",
+]
+dev = ["ruff>=0.9,<1", "pytest>=8,<10"]
+
+[project.urls]
+Homepage = "https://tun539.github.io/quantum-atomistic-studio/"
+Repository = "https://github.com/tun539/quantum-atomistic-studio"
+
+[project.scripts]
+qas = "atomistic_studio.cli:main"
+qas-mcp = "atomistic_studio.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E402", "E501"]
