@@ -1,0 +1,13 @@
+# Exclude bulk catalogue data and build artifacts from LLM context scans (100x token cut)
+data/catalog_sources.md
+data/compare.md
+build/
+_site/
+dist/
+*.zip
+*.json
+!studio/prds/*.prd.json
+!codemeta.json
+__pycache__/
+.pytest_cache/
+*.egg-info/

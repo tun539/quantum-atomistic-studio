@@ -1,0 +1,12 @@
+{
+  "id": "qas-verified-benchmarks",
+  "title": "Cross-Engine Scientific Parity & Conservation Verifiers",
+  "items": [
+    {"id": "ase-cu-emt", "tool": "ASE EMT", "group": "forces", "label": "fcc Cu Force vs FD (h=1e-4 A)", "appVal": 0.0, "oracleVal": 0.0, "tol": 1e-5, "unit": "eV/A", "status": "PASS", "source": "evidence/verify_forces_ase.py"},
+    {"id": "ase-ar-lj", "tool": "ASE LJ", "group": "forces", "label": "Ar2 Force vs FD (25 pts)", "appVal": 0.0, "oracleVal": 0.0, "tol": 1e-6, "unit": "eV/A", "status": "PASS", "source": "evidence/verify_forces_ase.py"},
+    {"id": "pyscf-h2-eq", "tool": "PySCF FCI", "group": "electronic", "label": "H2 STO-3G FCI @ 0.74 A", "appVal": -1.137284, "oracleVal": -1.137284, "tol": 2e-7, "unit": "Eh", "status": "PASS", "source": "evidence/verify_electronic_pyscf.py"},
+    {"id": "pymatgen-cu", "tool": "pymatgen", "group": "crystal", "label": "Cu Fm-3m (#225) NN Parity", "appVal": 2.5561, "oracleVal": 2.5561, "tol": 1e-4, "unit": "A", "status": "PASS", "source": "evidence/verify_crystal_pymatgen.py"},
+    {"id": "rdkit-pyrazine", "tool": "RDKit ETKDGv3", "group": "molecules", "label": "Pyrazine 3D Conformer MW", "appVal": 80.09, "oracleVal": 80.09, "tol": 0.05, "unit": "g/mol", "status": "PASS", "source": "evidence/verify_molecules_rdkit.py"},
+    {"id": "mqb-unitary-norm", "tool": "SciPy expm", "group": "quantum", "label": "MQB Vibronic Unitary Norm", "appVal": 1.0, "oracleVal": 1.0, "tol": 1e-11, "unit": "Tr(rho)", "status": "PASS", "source": "evidence/verify_dynamics_invariants.py"}
+  ]
+}
